@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Mini Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #121212;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            width: 380px;
+            height: 620px;
+            background: #1e1e1e;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #0a84ff, #00c4ff);
+            padding: 16px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #151515;
+        }
+        .message {
+            margin-bottom: 12px;
+            max-width: 85%;
+            padding: 11px 15px;
+            border-radius: 20px;
+            line-height: 1.4;
+        }
+        .user-message {
+            background: #0a84ff;
+            color: white;
+            border-radius: 20px 20px 4px 20px;
+            margin-left: auto;
+        }
+        .bot-message {
+            background: #2c2c2c;
+            border-radius: 20px 20px 20px 4px;
+        }
+        .typing {
+            font-style: italic;
+            color: #888;
+            padding: 10px 15px;
+            margin-bottom: 12px;
+        }
+        .chat-input {
+            display: flex;
+            padding: 12px;
+            background: #1e1e1e;
+            border-top: 1px solid #333;
+        }
+        input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 30px;
+            background: #2c2c2c;
+            color: white;
+            font-size: 16px;
+        }
+        button {
+            margin-left: 10px;
+            padding: 0 24px;
+            background: #0a84ff;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .clear-btn {
+            margin: 8px auto 12px;
+            display: block;
+            background: #ff3b30;
+            color: white;
+            padding: 8px 16px;
+            font-size: 13px;
+            border: none;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header" id="header">Grok Mini</div>
+        
+        <div class="chat-messages" id="messages"></div>
+        
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        
+        <button class="clear-btn" onclick="clearChat()">Clear Chat</button>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const header = document.getElementById('header');
+
+        const botName = "Grok Mini";
+        const welcomeMessage = "Yo Saint! What's good? I'm your mini Grok chat. Ask me anything.";
+
+        function addMessage(text, isUser) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            msgDiv.textContent = text;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            saveChat();
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = "typing-indicator";
+            typingDiv.className = "typing";
+            typingDiv.textContent = `${botName} is typing...`;
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            return typingDiv;
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, true);
+            userInput.value = '';
+
+            const typingIndicator = showTyping();
+
+            setTimeout(() => {
+                if (typingIndicator && typingIndicator.parentNode) {
+                    typingIndicator.parentNode.removeChild(typingIndicator);
+                }
+
+                // Better replies (more natural)
+                let reply = "Got it. Tell me more about that.";
+                
+                if (text.toLowerCase().includes("hi") || text.toLowerCase().includes("hello")) {
+                    reply = "Hey Saint! How's Port Harcourt treating you today?";
+                } else if (text.toLowerCase().includes("how are you")) {
+                    reply = "I'm doing great, thanks for asking! How about you?";
+                } else if (text.toLowerCase().includes("name")) {
+                    reply = "I'm Grok Mini — your personal mini chat buddy.";
+                } else if (text.toLowerCase().includes("weather") || text.toLowerCase().includes("rain")) {
+                    reply = "I don't have live weather, but I hope it's not too hot there right now 😅";
+                } else if (text.toLowerCase().includes("joke")) {
+                    reply = "Why don't programmers prefer dark mode? Because light attracts bugs! 😂";
+                }
+
+                addMessage(reply, false);
+            }, 800);
+        }
+
+        function clearChat() {
+            if (confirm("Clear all messages?")) {
+                messagesDiv.innerHTML = '';
+                localStorage.removeItem('miniChatHistory');
+                addMessage(welcomeMessage, false);
+            }
+        }
+
+        function saveChat() {
+            localStorage.setItem('miniChatHistory', messagesDiv.innerHTML);
+        }
+
+        function loadChat() {
+            const saved = localStorage.getItem('miniChatHistory');
+            if (saved) {
+                messagesDiv.innerHTML = saved;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } else {
+                addMessage(welcomeMessage, false);
+            }
+        }
+
+        window.onload = () => {
+            header.textContent = botName;
+            loadChat();
+        };
+    </script>
+</body>
+</html>
